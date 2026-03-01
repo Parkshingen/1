@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hidden Creator Code — niidxaa</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --black: #080808;
+    --black2: #111111;
+    --red: #E02020;
+    --red-glow: rgba(224,32,32,0.18);
+    --red-muted: rgba(224,32,32,0.08);
+    --white: #F5F0EE;
+    --white-dim: rgba(245,240,238,0.65);
+    --white-dimmer: rgba(245,240,238,0.35);
+    --muted: #6A6060;
+    --card: #131313;
+    --border: rgba(224,32,32,0.2);
+    --border-dim: rgba(255,255,255,0.06);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+
+  body {
+    background: var(--black);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--white);
+    line-height: 1.8;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* TOUCH GLOW */
+  .glow-touch { transition: box-shadow 0.2s, border-color 0.2s; }
+  .glow-touch:active { box-shadow: 0 0 20px var(--red-glow) !important; }
+  @media (hover: hover) { .glow-touch:hover { box-shadow: 0 0 20px var(--red-glow) !important; } }
+
+  /* COVER */
+  .cover {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    padding: 60px 28px 48px;
+    position: relative; overflow: hidden;
+    background: var(--black);
+  }
+  .cover-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(224,32,32,0.13) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 100%, rgba(224,32,32,0.06) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .cover-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(224,32,32,0.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(224,32,32,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .cover-badge {
+    position: relative;
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--red); border: 1px solid rgba(224,32,32,0.35);
+    padding: 5px 16px; margin-bottom: 32px;
+    animation: fadeUp 0.7s ease both;
+  }
+  .cover-mask-img {
+    position: relative; width: 170px; height: 170px;
+    border-radius: 50%; overflow: hidden; margin-bottom: 28px;
+    border: 2px solid rgba(224,32,32,0.3);
+    box-shadow: 0 0 40px rgba(224,32,32,0.2);
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .cover-mask-img img { width:100%; height:100%; object-fit:cover; filter:grayscale(30%) contrast(1.15); }
+  .cover-mask-overlay { position:absolute; inset:0; background:linear-gradient(to bottom, transparent 40%, rgba(8,8,8,0.6)); }
+  .cover-title {
+    position: relative;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 14vw, 108px);
+    color: var(--white); line-height: 0.95; letter-spacing: 2px;
+    margin-bottom: 4px; animation: fadeUp 0.9s 0.15s ease both;
+  }
+  .cover-title span { display:block; color:var(--red); text-shadow:0 0 30px rgba(224,32,32,0.4); }
+  .cover-subtitle {
+    position: relative;
+    font-family: 'Playfair Display', serif; font-style:italic;
+    font-size: clamp(13px, 3.5vw, 17px); color:var(--white-dim);
+    margin: 18px auto 28px; max-width: 460px; line-height:1.6;
+    animation: fadeUp 1s 0.2s ease both;
+  }
+  .cover-price {
+    position: relative;
+    display: inline-flex; align-items:center; gap:10px;
+    background: var(--red); color:white;
+    font-family: 'Bebas Neue', sans-serif; font-size:20px; letter-spacing:2px;
+    padding: 9px 26px; border-radius:4px; margin-bottom:24px;
+    animation: fadeUp 1s 0.25s ease both;
+    box-shadow: 0 8px 24px rgba(224,32,32,0.3);
+  }
+  .cover-author {
+    position: relative;
+    font-family: 'DM Mono', monospace; font-size:11px;
+    letter-spacing:2px; color:var(--white-dimmer); text-transform:uppercase;
+    animation: fadeUp 1s 0.3s ease both;
+  }
+  .cover-author strong { color:var(--red); }
+  .cover-tagline {
+    position: relative; margin-top:36px; padding:14px 22px;
+    border-left:3px solid var(--red); text-align:left; max-width:380px;
+    animation: fadeUp 1s 0.35s ease both;
+    background:rgba(224,32,32,0.05); border-radius:0 8px 8px 0;
+  }
+  .cover-tagline p { font-size:13px; color:var(--white-dim); font-style:italic; line-height:1.65; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  /* EBOOK WRAPPER */
+  .ebook { max-width: 820px; margin:0 auto; padding:0 20px 80px; }
+
+  /* PAGE BREAK */
+  .page-break {
+    margin: 72px 0 48px;
+    display:flex; align-items:center; gap:16px;
+  }
+  .page-break::before,.page-break::after {
+    content:''; flex:1; height:1px;
+    background:linear-gradient(90deg,transparent,rgba(224,32,32,0.4),transparent);
+  }
+  .page-number { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:3px; color:var(--red); text-transform:uppercase; white-space:nowrap; }
+
+  /* CHAPTER HEADER */
+  .chapter-header { margin-bottom:36px; }
+  .chapter-label {
+    font-family:'DM Mono',monospace; font-size:10px; letter-spacing:3px;
+    text-transform:uppercase; color:var(--red); margin-bottom:12px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .chapter-label::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,rgba(224,32,32,0.5),transparent); max-width:60px; }
+  .chapter-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(30px,7vw,56px); line-height:1.05; letter-spacing:1px; }
+  .chapter-title span { color:var(--red); }
+  .chapter-subtitle { margin-top:8px; font-size:14px; color:var(--white-dim); font-style:italic; font-family:'Playfair Display',serif; }
+
+  /* BODY TEXT */
+  .body-text { font-size:15px; color:rgba(245,240,238,0.82); line-height:1.85; margin-bottom:18px; }
+  .body-text strong { color:var(--white); font-weight:600; }
+
+  /* PULL QUOTE */
+  .pull-quote {
+    font-family:'Playfair Display',serif; font-style:italic;
+    font-size:clamp(16px,3.5vw,22px); color:var(--white);
+    border-left:4px solid var(--red);
+    padding:14px 20px; margin:32px 0;
+    background:var(--red-muted); border-radius:0 8px 8px 0; line-height:1.5;
+  }
+
+  /* SECTION IMG */
+  .section-img { width:100%; border-radius:12px; overflow:hidden; margin:28px 0; position:relative; }
+  .section-img img { width:100%; height:240px; object-fit:cover; filter:grayscale(20%) contrast(1.1); }
+  .section-img figcaption { position:absolute; bottom:0; left:0; right:0; padding:12px 16px; background:linear-gradient(to top,rgba(8,8,8,0.85),transparent); color:var(--white-dim); font-size:12px; font-style:italic; }
+
+  /* INDEX */
+  .index-grid { display:grid; gap:2px; margin:24px 0; border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--card); }
+  .index-item {
+    display:flex; align-items:center; padding:15px 18px;
+    border-bottom:1px solid var(--border-dim); gap:14px;
+    text-decoration:none; color:var(--white);
+    transition:background 0.15s,box-shadow 0.15s;
+  }
+  .index-item:last-child { border-bottom:none; }
+  .index-item:active,.index-item:hover { background:rgba(224,32,32,0.08); box-shadow:inset 3px 0 0 var(--red); }
+  .index-num { font-family:'DM Mono',monospace; font-size:11px; color:var(--red); width:22px; flex-shrink:0; }
+  .index-name { flex:1; font-size:13px; font-weight:500; line-height:1.4; }
+  .index-arrow { color:var(--red); font-size:13px; flex-shrink:0; opacity:0.6; }
+
+  /* CALLOUT */
+  .callout { border-radius:10px; padding:18px 22px; margin:24px 0; position:relative; overflow:hidden; border:1px solid var(--border); }
+  .callout::before { content:''; position:absolute; left:0;top:0;bottom:0; width:3px; }
+  .callout-red { background:rgba(224,32,32,0.07); }
+  .callout-red::before { background:var(--red); }
+  .callout-dark { background:rgba(255,255,255,0.03); border-color:var(--border-dim); }
+  .callout-dark::before { background:var(--white-dimmer); }
+  .callout-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--red); margin-bottom:7px; }
+  .callout-text { font-size:13px; line-height:1.7; color:rgba(245,240,238,0.78); }
+  .callout-text strong { color:var(--white); }
+
+  /* PROBLEM CARDS */
+  .problem-grid { display:grid; gap:14px; margin:24px 0; }
+  .problem-card { background:var(--card); border:1px solid var(--border-dim); border-radius:12px; padding:18px 20px; display:grid; grid-template-columns:42px 1fr; gap:14px; align-items:start; transition:border-color 0.2s; }
+  .problem-card:active,.problem-card:hover { border-color:var(--border); }
+  .problem-icon { width:42px;height:42px; border-radius:10px; background:rgba(224,32,32,0.1); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .problem-card h4 { font-size:14px; font-weight:600; margin-bottom:4px; }
+  .problem-card p { font-size:13px; color:var(--white-dim); line-height:1.6; }
+
+  /* MYTH CARDS */
+  .myth-card { background:var(--card); border:1px solid var(--border-dim); border-radius:12px; padding:18px 20px; margin-bottom:12px; }
+  .myth-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px; color:var(--red); margin-bottom:5px; }
+  .myth-card h4 { font-size:13px; color:rgba(245,240,238,0.45); font-style:italic; margin-bottom:7px; text-decoration:line-through; text-decoration-color:rgba(224,32,32,0.5); }
+  .myth-card p { font-size:13px; color:var(--white-dim); line-height:1.65; }
+  .myth-card p strong { color:var(--white); }
+
+  /* STEPS */
+  .steps-grid { display:grid; gap:18px; margin:24px 0; }
+  .step-card { background:var(--card); border:1px solid var(--border-dim); border-radius:12px; padding:22px 20px; position:relative; overflow:hidden; transition:border-color 0.2s; }
+  .step-card:active,.step-card:hover { border-color:var(--border); }
+  .step-card::after { content:attr(data-num); position:absolute; right:14px;top:10px; font-family:'Bebas Neue',sans-serif; font-size:68px; color:rgba(224,32,32,0.06); line-height:1; pointer-events:none; }
+  .step-tag { display:inline-flex; align-items:center; gap:6px; background:var(--red); color:white; font-family:'DM Mono',monospace; font-size:10px; letter-spacing:1px; padding:3px 11px; border-radius:20px; margin-bottom:12px; }
+  .step-card h3 { font-family:'Bebas Neue',sans-serif; font-size:21px; letter-spacing:1px; margin-bottom:8px; }
+  .step-card p { font-size:13px; color:var(--white-dim); line-height:1.7; margin-bottom:10px; }
+  .example-box { background:rgba(224,32,32,0.06); border:1px solid var(--border); border-radius:8px; padding:11px 14px; font-size:12px; font-family:'DM Mono',monospace; color:var(--white-dim); line-height:1.7; }
+
+  /* NICHE GRID */
+  .niche-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:14px 0; }
+  .niche-item { background:rgba(255,255,255,0.03); border:1px solid var(--border-dim); border-radius:8px; padding:10px 14px; font-size:12px; color:var(--white-dim); display:flex; align-items:center; gap:9px; transition:border-color 0.2s; }
+  .niche-item:active,.niche-item:hover { border-color:var(--border); }
+  .niche-item span:first-child { font-size:16px; }
+
+  /* TOOLS */
+  .tools-section { margin:24px 0; }
+  .tools-category { margin-bottom:22px; }
+  .tools-cat-label { font-family:'Bebas Neue',sans-serif; font-size:17px; letter-spacing:2px; color:var(--red); margin-bottom:10px; display:flex; align-items:center; gap:10px; }
+  .tools-cat-label::after { content:''; flex:1; height:1px; background:var(--border); }
+  .tool-card { background:var(--card); border:1px solid var(--border-dim); border-radius:10px; padding:12px 16px; margin-bottom:8px; display:flex; align-items:flex-start; gap:12px; transition:border-color 0.2s; }
+  .tool-card:active,.tool-card:hover { border-color:var(--border); }
+  .tool-icon { font-size:19px; flex-shrink:0; margin-top:2px; }
+  .tool-name { font-size:13px; font-weight:600; color:var(--white); margin-bottom:3px; }
+  .tool-desc { font-size:12px; color:var(--white-dim); line-height:1.5; }
+  .free-badge { display:inline-block; background:rgba(224,32,32,0.15); color:var(--red); font-family:'DM Mono',monospace; font-size:9px; letter-spacing:1px; padding:2px 7px; border-radius:4px; border:1px solid var(--border); margin-left:7px; vertical-align:middle; }
+
+  /* INCOME */
+  .income-grid { display:grid; gap:16px; margin:24px 0; }
+  .income-card { background:var(--card); border:1px solid var(--border-dim); border-radius:12px; padding:22px 20px; transition:border-color 0.2s; }
+  .income-card:active,.income-card:hover { border-color:var(--border); }
+  .income-num { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px; color:var(--red); margin-bottom:7px; }
+  .income-card h3 { font-family:'Bebas Neue',sans-serif; font-size:21px; letter-spacing:1px; margin-bottom:9px; }
+  .income-card p { font-size:13px; color:var(--white-dim); line-height:1.7; margin-bottom:9px; }
+  .rate-table { background:rgba(224,32,32,0.05); border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-top:10px; }
+  .rate-row { display:flex; justify-content:space-between; align-items:center; padding:8px 13px; border-bottom:1px solid var(--border-dim); font-size:12px; }
+  .rate-row:last-child { border-bottom:none; }
+  .rate-row span:first-child { color:var(--white-dim); }
+  .rate-row span:last-child { color:var(--red); font-weight:600; font-family:'DM Mono',monospace; }
+
+  /* TIPS */
+  .tips-grid { display:grid; gap:12px; margin:24px 0; }
+  .tip-card { background:var(--card); border:1px solid var(--border-dim); border-radius:10px; padding:16px 18px; display:grid; grid-template-columns:30px 1fr; gap:12px; align-items:start; transition:border-color 0.2s; }
+  .tip-card:active,.tip-card:hover { border-color:var(--border); }
+  .tip-num { width:30px;height:30px; background:var(--red); color:white; border-radius:6px; display:flex; align-items:center; justify-content:center; font-family:'DM Mono',monospace; font-size:11px; font-weight:700; flex-shrink:0; }
+  .tip-card h4 { font-size:13px; font-weight:600; margin-bottom:5px; }
+  .tip-card p { font-size:12px; color:var(--white-dim); line-height:1.65; }
+
+  /* PLAN */
+  .plan-phases { display:grid; gap:18px; margin:24px 0; }
+  .phase-card { border-radius:14px; padding:24px 20px; border:1px solid var(--border); }
+  .phase-1 { background:linear-gradient(135deg,rgba(224,32,32,0.1),rgba(224,32,32,0.04)); }
+  .phase-2 { background:linear-gradient(135deg,rgba(224,32,32,0.07),rgba(224,32,32,0.02)); }
+  .phase-3 { background:linear-gradient(135deg,rgba(224,32,32,0.12),rgba(224,32,32,0.05)); }
+  .phase-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px; color:var(--red); margin-bottom:6px; }
+  .phase-title { font-family:'Bebas Neue',sans-serif; font-size:21px; letter-spacing:1px; margin-bottom:12px; }
+  .phase-items { list-style:none; display:grid; gap:8px; }
+  .phase-items li { font-size:13px; color:var(--white-dim); display:flex; align-items:flex-start; gap:9px; line-height:1.6; }
+  .phase-items li::before { content:'→'; color:var(--red); font-family:'DM Mono',monospace; flex-shrink:0; margin-top:1px; }
+
+  /* TAKEAWAY */
+  .takeaway { background:rgba(224,32,32,0.06); border:1px solid var(--border); border-radius:10px; padding:20px 22px; margin-top:36px; }
+  .takeaway-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--red); margin-bottom:10px; }
+  .takeaway ul { list-style:none; display:grid; gap:8px; }
+  .takeaway ul li { font-size:13px; color:var(--white-dim); display:flex; align-items:flex-start; gap:9px; line-height:1.6; }
+  .takeaway ul li::before { content:'✦'; color:var(--red); font-size:9px; margin-top:4px; flex-shrink:0; }
+
+  /* WORKFLOW */
+  .workflow { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px 20px; margin:22px 0; }
+  .workflow-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px; color:var(--red); margin-bottom:12px; text-transform:uppercase; }
+  .workflow-steps { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+  .w-step { background:rgba(224,32,32,0.08); border:1px solid var(--border); border-radius:6px; padding:6px 11px; font-size:11px; color:var(--white); white-space:nowrap; }
+  .w-arrow { color:var(--red); font-size:13px; font-family:'DM Mono',monospace; }
+
+  /* FLOWCHART */
+  .flowchart { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:32px 24px; margin:32px 0; }
+  .flowchart h3 { font-family:'Bebas Neue',sans-serif; font-size:19px; letter-spacing:2px; text-align:center; margin-bottom:26px; }
+  .flow-steps { display:flex; flex-direction:column; align-items:center; }
+  .flow-item { background:rgba(224,32,32,0.07); border:1px solid var(--border); border-radius:10px; padding:13px 20px; text-align:center; width:100%; max-width:390px; }
+  .flow-item span { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:2px; color:var(--red); display:block; margin-bottom:3px; text-transform:uppercase; }
+  .flow-item p { color:var(--white); font-size:12px; font-weight:500; }
+  .flow-arrow { color:var(--red); font-size:20px; padding:5px 0; line-height:1; }
+
+  /* CTA */
+  .cta-section { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:48px 28px; text-align:center; position:relative; overflow:hidden; margin-top:52px; }
+  .cta-section::before { content:''; position:absolute;inset:0; background:radial-gradient(ellipse at 50% 0%,rgba(224,32,32,0.1) 0%,transparent 65%); pointer-events:none; }
+  .cta-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:3px; color:var(--red); text-transform:uppercase; margin-bottom:18px; }
+  .cta-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(34px,8vw,62px); line-height:1.05; letter-spacing:2px; margin-bottom:14px; }
+  .cta-title em { font-style:normal; color:var(--red); text-shadow:0 0 30px rgba(224,32,32,0.4); }
+  .cta-body { font-size:14px; color:var(--white-dim); max-width:460px; margin:0 auto 28px; line-height:1.75; }
+  .cta-steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; max-width:500px; margin:0 auto 32px; }
+  .cta-step-item { background:rgba(224,32,32,0.07); border:1px solid var(--border); border-radius:10px; padding:16px 12px; text-align:center; }
+  .cta-step-num { font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--red); display:block; margin-bottom:5px; }
+  .cta-step-item p { font-size:11px; color:var(--white-dim); line-height:1.5; }
+  .cta-btn { display:inline-block; background:var(--red); color:white; font-family:'Bebas Neue',sans-serif; font-size:17px; letter-spacing:2px; padding:15px 40px; border-radius:6px; text-decoration:none; box-shadow:0 10px 28px rgba(224,32,32,0.35); transition:transform 0.2s,box-shadow 0.2s; }
+  .cta-btn:active,.cta-btn:hover { transform:translateY(-2px); box-shadow:0 16px 36px rgba(224,32,32,0.5); }
+  .cta-sign { margin-top:32px; font-family:'Playfair Display',serif; font-style:italic; font-size:15px; color:var(--white-dimmer); }
+  .cta-sign strong { color:var(--red); }
+
+  /* FOOTER */
+  .footer { text-align:center; padding:44px 0 14px; font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); letter-spacing:1px; }
+  .footer strong { color:var(--red); }
+
+  @media (max-width:520px) {
+    .niche-grid { grid-template-columns:1fr; }
+    .cta-section { padding:32px 18px; }
+    .cover-mask-img { width:130px;height:130px; }
+    .cover-title { font-size:52px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-bg"></div>
+  <div class="cover-grid"></div>
+  <div class="cover-badge">Ultimate Faceless Creator Guide · 2026</div>
+  <div class="cover-mask-img">
+    <img src="https://images.unsplash.com/photo-1509114397022-ed747cca3f65?w=600&q=80" alt="Masked Creator"/>
+    <div class="cover-mask-overlay"></div>
+  </div>
+  <h1 class="cover-title">HIDDEN<br><span>CREATOR</span>CODE</h1>
+  <p class="cover-subtitle">Bina Face Dikhaye, Banao Apna Digital Empire — Zero Se Hero Tak, Free AI Tools Se</p>
+  
+  <p class="cover-author">By <strong>@niidxaa</strong></p>
+  <div class="cover-tagline">
+    <p>"Duniya nahi jaanti tum kaun ho — par tumhare content viral honge, tumhare paas paisa aayega, aur tumhari identity safe rahegi." 🔥</p>
+  </div>
+</div>
+
+<!-- EBOOK -->
+<div class="ebook">
+
+  <!-- INDEX -->
+  <div class="page-break"><span class="page-number">Table of Contents</span></div>
+  <div class="chapter-header">
+    <div class="chapter-label">00 · Navigation</div>
+    <h2 class="chapter-title">Ebook Ka <span>Roadmap</span></h2>
+    <p class="chapter-subtitle">Pehle jaano, phir padhna shuru karo</p>
+  </div>
+  <div class="index-grid">
+    <a class="index-item" href="#ch1"><span class="index-num">01</span><span class="index-name">Faceless Creator Kya Hota Hai? — Intro</span><span class="index-arrow">→</span></a>
+    <a class="index-item" href="#ch2"><span class="index-num">02</span><span class="index-name">Face Ka Darr Jo Rokta Hai — The Problem</span><span class="index-arrow">→</span></a>
+    <a class="index-item" href="#ch3"><span class="index-num">03</span><span class="index-name">Zero Se Shuru Karo — Beginners Guide</span><span class="index-arrow">→</span></a>
+    <a class="index-item" href="#ch4"><span class="index-num">04</span><span class="index-name">Faceless Mein Switch Karo — Already Creators</span><span class="index-arrow">→</span></a>
+    <a class="index-item" href="#ch5"><span class="index-num">05</span><span class="index-name">Free AI Tools Arsenal — Poora Setup Free Mein</span><span class="index-arrow">→</span></a>
+    <a class="index-item" href="#ch6"><span class="index-num">06</span><span class="index-name">Instagram Growth — Followers Badhao</span><span class="index-arrow">→</span></a>
+    <a class="index-item" href="#ch7"><span class="index-num">07</span><span class="index-name">Paise Kaise Kamaye — Collabs, Ebooks, YouTube</span><span class="index-arrow">→</span></a>
+    <a class="index-item" href="#ch8"><span class="index-num">08</span><span class="index-name">Pro Tips — Insider Secrets</span><span class="index-arrow">→</span></a>
+    <a class="index-item" href="#ch9"><span class="index-num">09</span><span class="index-name">30 Dino Ka Game Plan — Action Time</span><span class="index-arrow">→</span></a>
+    <a class="index-item" href="#ch10"><span class="index-num">10</span><span class="index-name">Summary Flowchart — Ek Nazar Mein</span><span class="index-arrow">→</span></a>
+    <a class="index-item" href="#ch11"><span class="index-num">11</span><span class="index-name">Shuru Karo Abhi — Call To Action</span><span class="index-arrow">→</span></a>
+  </div>
+
+  <!-- CH1 INTRO -->
+  <div class="page-break" id="ch1"><span class="page-number">Chapter 01 · Intro</span></div>
+  <div class="chapter-header">
+    <div class="chapter-label">01 · Introduction</div>
+    <h2 class="chapter-title">Faceless Creator <span>Kya Hota Hai?</span></h2>
+    <p class="chapter-subtitle">Aur kyun yeh India ke liye next big opportunity hai</p>
+  </div>
+  <figure class="section-img">
+    <img src="https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?w=900&q=80" alt="Faceless content creator"/>
+    <figcaption>Faceless creators — duniya inhe nahi jaanti, par inke content ko jaanti hai</figcaption>
+  </figure>
+  <p class="body-text">Yaar, ek baat batao — kya tumne kabhi socha hai ki YouTube pe lakhs views aane wale creators mein se kaafi log hain jinhe tum pehchaan bhi nahi sakte? Na chehra, na naam, na identity — bas content. Aur phir bhi <strong>millions of followers, brand deals, aur passive income.</strong></p>
+  <p class="body-text">Yeh magic nahi hai — yeh <strong>Faceless Content Creation</strong> hai. Aur yeh abhi India mein ek explosion pe hai jo zyada tar log miss kar rahe hain.</p>
+  <p class="body-text">Aaj India mein faceless content ka craze itna badh gaya hai ki log literally poochh rahe hain — <em>"Yaar yeh channel kaun chala rha hai?"</em> Aur woh aadmi ghar baithe chai pee raha hota hai, anonymously paise kama raha hota hai. Comfortable. Safe. Free.</p>
+  <div class="pull-quote">"Duniya nahi jaanti tum kaun ho — par tumhare content viral honge, tumhare paas paisa aayega, aur tumhari identity safe rahegi."</div>
+  <p class="body-text"><strong>Real Example:</strong> YouTube pe "Motivational Talks Hindi" jaisi 100+ channels hain — koi chehra nahi, bas voiceover aur visuals — aur unke 500K+ subscribers hain. Instagram pe faceless aesthetic pages hain jo sirf quotes aur reels post karte hain — <strong>brand deals pe ₹10,000 se ₹50,000 per post tak milte hain.</strong> Bilkul anonymously.</p>
+  <p class="body-text">Faceless creator banne ke fayde jo koi nahi batata:</p>
+  <div class="problem-grid">
+    <div class="problem-card glow-touch"><div class="problem-icon">🛡️</div><div><h4>Privacy 100% Protected</h4><p>Duniya nahi jaanti tum kaun ho, kahan rehte ho — sirf tumhara content jaanta hai logo ko.</p></div></div>
+    <div class="problem-card glow-touch"><div class="problem-icon">📷</div><div><h4>Camera Shyness Khatam</h4><p>Face nahi dikhana — toh camera ka darr, appearance ki chinta — sab khatam. Bas value do.</p></div></div>
+    <div class="problem-card glow-touch"><div class="problem-icon">🤖</div><div><h4>AI Se Production Cost Zero</h4><p>Voiceover, visuals, script — sab AI se hoga. Ek paisa invest kiye bina professional content.</p></div></div>
+    <div class="problem-card glow-touch"><div class="problem-icon">📈</div><div><h4>Scale Easily — Multiple Channels</h4><p>Ek nahi, teen-char faceless channels chalao simultaneously — face wala creator yeh nahi kar sakta.</p></div></div>
+  </div>
+  <p class="body-text"><strong>Aur sabse badi baat</strong> — faceless content abhi India mein <strong>underrated</strong> hai. Jo aaj shuru karega — woh aage rahega. Is ebook mein main niidxaa, tumhe step by step bataungi — <strong>zero se hero yaani tum ek ultimate faceless creator kaise ban sakte ho, kaise tum apne followers badha sakte ho, aur akhri mein jo sab janna chahte hai ki paise kaise kamaye.</strong> Sab kuch — tools, strategy, aur 30 dino ka plan.</p>
+  <div class="callout callout-red">
+    <div class="callout-label">💬 Yeh Ebook Tumhare Liye Hai Agar —</div>
+    <p class="callout-text">Tum content banana chahte ho par camera ke saamne aana uncomfortable lagta hai. Ya tum pehle se creator ho par privacy chahiye. Ya simply tum <strong>AI tools use karke ek profitable digital business banana chahte ho — bina apna chehra dikhaye.</strong></p>
+  </div>
+  <div class="takeaway">
+    <div class="takeaway-label">✦ Chapter Takeaway</div>
+    <ul>
+      <li>Faceless content creation India ke liye next big creator opportunity hai — competition abhi kam hai.</li>
+      <li>Face nahi dikhana = freedom + privacy + scale karne ki power.</li>
+      <li>AI tools se production cost zero hai — koi excuse nahi bacha shuru na karne ke liye.</li>
+    </ul>
+  </div>
+
+  <!-- CH2 PROBLEM -->
+  <div class="page-break" id="ch2"><span class="page-number">Chapter 02 · The Problem</span></div>
+  <div class="chapter-header">
+    <div class="chapter-label">02 · The Real Problem</div>
+    <h2 class="chapter-title">Face Ka Darr Jo <span>Rokta Hai</span></h2>
+    <p class="chapter-subtitle">Aur woh 3 myths jo tumhara career khatam kar rahe hain</p>
+  </div>
+  <p class="body-text">Sidha puchhti hoon — tumne kabhi content banana chaha hain par ruk gaye kiyu ? kyunki ye thoughts tumhare dimag mein aate hai:</p>
+  <div class="problem-grid">
+    <div class="problem-card glow-touch"><div class="problem-icon">😟</div><div><h4>"Mera chehra camera pe achha nahi lagta"</h4><p>Yeh sochne wale 80% log hain India mein — aur yahi wajah hai ki wo shuru hi nahi karte.</p></div></div>
+    <div class="problem-card glow-touch"><div class="problem-icon">👀</div><div><h4>"Log judge karenge"</h4><p>Social anxiety real hai — aur yeh ek valid feeling hai. Par is feeling ki wajah se dream chhodna valid nahi hai.</p></div></div>
+    <div class="problem-card glow-touch"><div class="problem-icon">🏠</div><div><h4>"Ghar wale dekhenge toh kya sochenge"</h4><p>India mein yeh pressure real hai. Faceless content ka solution exactly yahi hai — ghar wale kabhi nahi jaanenge.</p></div></div>
+    <div class="problem-card glow-touch"><div class="problem-icon">🎙️</div><div><h4>"Main itna confident nahi hoon"</h4><p>Confidence camera ke saamne aane se nahi, consistently content banate rehne se aata hai.</p></div></div>
+  </div>
+  <div class="callout callout-red">
+    <div class="callout-label">📊 Real Data Jo Sochne Pe Majboor Karta Hai</div>
+    <p class="callout-text">India mein <strong>67% log content banana chahte hain</strong> — par sirf <strong>8% actually shuru karte hain.</strong> Aur unme se bhi <strong>60% pehle 3 mahine mein hi chhodh</strong> dete hain — sirf isliye kyunki unhe lagta hain ki unhe on-camera aana padega. <br><br>Par sach yeh hai — <strong>on-camera aana zaroori hi nahi hai.</strong></p>
+  </div>
+  <p class="body-text">Yeh 3 myths hain jo log maante hain — aur jo bilkul galat hain:</p>
+  <div class="myth-card"><div class="myth-label">❌ MYTH 01</div><h4>"Bina face ke log connect nahi karenge"</h4><p><strong>Sach:</strong> People connect with <strong>value</strong>, not faces. Agar tumhara content kaam ka hai — log follow karenge, share karenge. Chehra sirf ek distraction hai.</p></div>
+  <div class="myth-card"><div class="myth-label">❌ MYTH 02</div><h4>"Faceless channels grow nahi hote"</h4><p><strong>Sach:</strong> India ke top faceless channels — finance, motivation, AI, cooking — <strong>sab monetized hain aur lakhs kama rahe hain.</strong> "Finance with Sharan" jaise channels faceless se shuru hue the.</p></div>
+  <div class="myth-card"><div class="myth-label">❌ MYTH 03</div><h4>"AI tools bahut complicated hain"</h4><p><strong>Sach:</strong> Aaj ke AI tools itne simple hain ki <strong>ek 15 saal ka bachha bhi use kar sakta hai</strong> — seriously. Iss ebook mein hum exactly wahi tools batayenge jo free hain aur 10 minute mein seekh sakte ho.</p></div>
+  <div class="takeaway">
+    <div class="takeaway-label">✦ Chapter Takeaway</div>
+    <ul>
+      <li>Face ka darr valid hai — par yeh tumhara dream rok nahi sakta.</li>
+      <li>67% log chahte hain, 8% karte hain — tumhe us 8% mein aana hai.</li>
+      <li>Teeno myths galat hain — faceless content grow hota hai, connect karta hai, aur easy hai.</li>
+    </ul>
+  </div>
+
+  <!-- CH3 BEGINNERS -->
+  <div class="page-break" id="ch3"><span class="page-number">Chapter 03 · Beginners Guide</span></div>
+  <div class="chapter-header">
+    <div class="chapter-label">03 · Beginners Guide · Main Focus</div>
+    <h2 class="chapter-title">Zero Se <span>Shuru Karo</span></h2>
+    <p class="chapter-subtitle">Koi experience nahi chahiye — bas yeh steps follow karo</p>
+  </div>
+  <p class="body-text">Agar tum bilkul beginner ho — <strong>phone hai, internet hai, thoda time hai</strong> — bas itna kaafi hai shuru karne ke liye. Seriously. Koi degree nahi chahiye, koi experience nahi chahiye, koi investment nahi chahiye.</p>
+  <div class="steps-grid">
+    <div class="step-card glow-touch" data-num="1">
+      <span class="step-tag">Step 01</span>
+      <h3>Niche Choose Karo</h3>
+      <p>Sabse pehla sawaal — <strong>kis topic pe content banaunga?</strong> India mein yeh niches abhi bahut achha perform kar rahi hain faceless content ke liye:</p>
+      <div class="niche-grid">
+        <div class="niche-item glow-touch"><span>💰</span><span>Personal Finance & Saving</span></div>
+        <div class="niche-item glow-touch"><span>🧠</span><span>Motivation & Self Improvement</span></div>
+        <div class="niche-item glow-touch"><span>🤖</span><span>AI Tools & Tech</span></div>
+        <div class="niche-item glow-touch"><span>📚</span><span>Study Tips & Education</span></div>
+        <div class="niche-item glow-touch"><span>🍳</span><span>Cooking & Recipes</span></div>
+        <div class="niche-item glow-touch"><span>😂</span><span>Memes & Relatable Content</span></div>
+        <div class="niche-item glow-touch"><span>🌍</span><span>Travel & Geography Facts</span></div>
+        <div class="niche-item glow-touch"><span>💄</span><span>Beauty Tips (Voiceover)</span></div>
+      </div>
+      <div class="example-box" style="margin-top:12px;">💡 Rule: Woh niche choose karo jisme tumhara thoda interest ho — kyunki 30 dino tak usi pe content banana hai. Interest nahi hoga toh consistency nahi aayegi.</div>
+    </div>
+    <div class="step-card glow-touch" data-num="2">
+      <span class="step-tag">Step 02</span>
+      <h3>Platform Choose Karo</h3>
+      <p>Beginner ke liye <strong>Instagram + YouTube Shorts</strong> dono saath shuru karo — ek video dono jagah kaam aati hai. Double reach, same effort. Baad mein Pinterest bhi add kar sakte ho.</p>
+      <div class="example-box">📱 Instagram Reels → Short, punchy, hook-based content<br><br>🎬 YouTube Shorts → Same video, alag audience<br><br>✅ Ek baar banao, dono jagah daalo — zero extra mehnat</div>
+    </div>
+    <div class="step-card glow-touch" data-num="3">
+      <span class="step-tag">Step 03</span>
+      <h3>Basic Setup — ₹0 Mein</h3>
+      <p>Tumhe chahiye sirf yeh — aur kuch nahi:</p>
+      <div class="example-box">📱 Ek smartphone — bas itna<br>🎙️ ElevenLabs — free AI voiceover (elevenlabs.io)<br>✂️ CapCut — free editing, laptop + phone dono pe<br>🖼️ Canva — free thumbnails & graphics<br>📝 ChatGPT — free script writing<br><br>💰 Total Investment: ₹0</div>
+    </div>
+    <div class="step-card glow-touch" data-num="4">
+      <span class="step-tag">Step 04 · Real Examples</span>
+      <h3>Proof Ki Yeh Kaam Karta Hai</h3>
+      <p>Raipur ka ek 19 saal ka ladka <strong>"FactsWithRaj"</strong> naam ka faceless Instagram page chalata hai — sirf facts aur AI voiceover — <strong>6 mahine mein 80K followers, pehla brand deal ₹8,000 ka.</strong></p>
+      <p>Delhi ki ek ladki <strong>"MoneyMindsetIndia"</strong> faceless page chalati hai — sirf finance tips, voiceover, aur stock images — <strong>1 saal mein 2 lakh followers aur ₹40,000 monthly brand deals.</strong></p>
+      <div class="callout callout-red" style="margin-top:10px;"><div class="callout-label">⚡ Key Insight</div><p class="callout-text">Inme se koi bhi "special" nahi tha — <strong>sirf consistent tha.</strong> Wahi tumhara bhi edge hoga.</p></div>
+    </div>
+  </div>
+  <div class="takeaway">
+    <div class="takeaway-label">✦ Chapter Takeaway</div>
+    <ul>
+      <li>Niche + Platform + Free Tools — bas yeh teen cheezein chahiye shuru karne ke liye.</li>
+      <li>Instagram + YouTube Shorts simultaneously — double reach, same video, zero extra effort.</li>
+      <li>Real examples prove karte hain ki yeh India mein work karta hai — koi bhi kar sakta hai.</li>
+    </ul>
+  </div>
+
+  <!-- CH4 ALREADY CREATORS -->
+  <div class="page-break" id="ch4"><span class="page-number">Chapter 04 · Already Creators</span></div>
+  <div class="chapter-header">
+    <div class="chapter-label">04 · Already Creators · Short Section</div>
+    <h2 class="chapter-title">Faceless Mein <span>Switch Karo</span></h2>
+    <p class="chapter-subtitle">Pehle se creator ho? Yeh section tumhare liye hai</p>
+  </div>
+  <p class="body-text">Agar tum already content bana rahe ho par face dikhate dikhate thak gaye ho — ya privacy chahiye — ya simply naya experiment karna hai — toh switch karna bilkul possible hai. <strong>Audience lose nahi hogi agar transition smart tarike se kiya jaaye to.</strong></p>
+  <div class="steps-grid">
+    <div class="step-card glow-touch" data-num="1"><span class="step-tag">Switch Strategy</span><h3>Gradual Transition Karo</h3><p>Ek din mein sab kuch mat badlo. Pehle <strong>2-3 voiceover reels try karo</strong> existing content ke saath. Audience ka response dekho. Gradually faceless format badhaate jao jab confidence aaye.</p></div>
+    <div class="step-card glow-touch" data-num="2"><span class="step-tag">Audience Ko Batao</span><h3>Honest Raho — Trust Banega</h3><p>Ek story ya post mein honestly batao — <em>"Ab main faceless content banaunga/gi — content aur better hoga."</em> Log honesty ko respect karte hain. Yeh trust build karta hai.</p></div>
+    <div class="step-card glow-touch" data-num="3"><span class="step-tag">Quality Pe Focus</span><h3>Value Drop Mat Karo</h3><p>Format badlo — <strong>value nahi.</strong> Audience tumhare content ke liye aati thi, sirf tumhare face ke liye nahi. Content ki quality same ya better rakho — woh rukegi.</p></div>
+  </div>
+  <div class="takeaway">
+    <div class="takeaway-label">✦ Chapter Takeaway</div>
+    <ul>
+      <li>Gradual transition karo — ek din mein sab kuch mat badlo.</li>
+      <li>Audience ko honestly batao — transparency trust banata hai.</li>
+      <li>Value same rakho — format change hoga, quality nahi.</li>
+    </ul>
+  </div>
+
+  <!-- CH5 FREE AI TOOLS -->
+  <div class="page-break" id="ch5"><span class="page-number">Chapter 05 · Free AI Tools</span></div>
+  <div class="chapter-header">
+    <div class="chapter-label">05 · Free AI Tools Arsenal</div>
+    <h2 class="chapter-title">Poora Setup <span>Free Mein</span></h2>
+    <p class="chapter-subtitle">Professional faceless creator ka complete toolkit — bilkul free</p>
+  </div>
+  <p class="body-text">Yeh section iss ebook ka <strong>core secret</strong> hai. Main tumhe woh exact tools bataungi jo ek professional faceless creator ka complete setup banate hain — aur <strong>ek bhi paisa kharch nahi hoga.</strong></p>
+  <div class="tools-section">
+    <div class="tools-category">
+      <div class="tools-cat-label">🎙️ Voiceover Tools</div>
+      <div class="tool-card glow-touch"><span class="tool-icon">🔊</span><div><div class="tool-name">ElevenLabs <span class="free-badge">FREE</span></div><div class="tool-desc">AI voice generator — bilkul human jaisi awaaz. Hindi + English dono support karta hai. Free plan mein 10,000 characters/month. Sabse realistic quality. → elevenlabs.io</div></div></div>
+      <div class="tool-card glow-touch"><span class="tool-icon">🎤</span><div><div class="tool-name">Murf.ai <span class="free-badge">FREE TIER</span></div><div class="tool-desc">Multiple Hindi + English professional voices. Free tier mein trial available. Background music bhi add kar sakte ho. → murf.ai</div></div></div>
+      <div class="tool-card glow-touch"><span class="tool-icon">📢</span><div><div class="tool-name">TTSMaker <span class="free-badge">100% FREE</span></div><div class="tool-desc">Completely free, unlimited use, multiple Indian languages — Hindi, Tamil, Telugu sab. → ttsmaker.com</div></div></div>
+    </div>
+    <div class="tools-category">
+      <div class="tools-cat-label">🎬 Video Editing</div>
+      <div class="tool-card glow-touch"><span class="tool-icon">✂️</span><div><div class="tool-name">CapCut <span class="free-badge">FREE</span></div><div class="tool-desc">India ka #1 editing tool. Laptop + phone dono pe. Auto-captions, viral templates, transitions — sab free. Faceless content ke liye perfect. → capcut.com</div></div></div>
+      <div class="tool-card glow-touch"><span class="tool-icon">🎞️</span><div><div class="tool-name">InVideo AI <span class="free-badge">FREE PLAN</span></div><div class="tool-desc">Script likho — seedha video ban jaata hai. AI visuals, voiceover, sab automatic. Free plan mein 4 videos/week. → invideo.io</div></div></div>
+    </div>
+    <div class="tools-category">
+      <div class="tools-cat-label">🖼️ Visuals & Graphics</div>
+      <div class="tool-card glow-touch"><span class="tool-icon">🎨</span><div><div class="tool-name">Canva <span class="free-badge">FREE</span></div><div class="tool-desc">Thumbnails, cover images, reels templates — thousands of free templates. India mein sabse popular design tool. → canva.com</div></div></div>
+      <div class="tool-card glow-touch"><span class="tool-icon">📸</span><div><div class="tool-name">Pexels / Pixabay <span class="free-badge">100% FREE</span></div><div class="tool-desc">Copyright-free HD stock videos aur images. Faceless content ke liye perfect visual library. → pexels.com / pixabay.com</div></div></div>
+      <div class="tool-card glow-touch"><span class="tool-icon">🤖</span><div><div class="tool-name">Leonardo AI <span class="free-badge">FREE</span></div><div class="tool-desc">AI-generated unique images — koi copyright issue nahi. Free plan mein 150 images/day. → leonardo.ai</div></div></div>
+    </div>
+    <div class="tools-category">
+      <div class="tools-cat-label">📝 Script Writing</div>
+      <div class="tool-card glow-touch"><span class="tool-icon">💬</span><div><div class="tool-name">ChatGPT <span class="free-badge">FREE</span></div><div class="tool-desc">Scripts, hooks, captions — sab likh sakta hai free mein. Prompt: "Write a 60-second script on [topic] for Indian Gen-Z audience in Hinglish." → chat.openai.com</div></div></div>
+      <div class="tool-card glow-touch"><span class="tool-icon">🧠</span><div><div class="tool-name">Claude AI <span class="free-badge">FREE</span></div><div class="tool-desc">Detailed scripts, content ideas, full content calendars — ChatGPT se bhi detailed responses. → claude.ai</div></div></div>
+    </div>
+    <div class="tools-category">
+      <div class="tools-cat-label">🎵 Background Music</div>
+      <div class="tool-card glow-touch"><span class="tool-icon">🎶</span><div><div class="tool-name">Pixabay Music <span class="free-badge">100% FREE</span></div><div class="tool-desc">Copyright-free music — download karo, use karo, monetize karo. Koi strike nahi aayega. → pixabay.com/music</div></div></div>
+      <div class="tool-card glow-touch"><span class="tool-icon">🎼</span><div><div class="tool-name">YouTube Audio Library <span class="free-badge">FREE</span></div><div class="tool-desc">YouTube ka apna free music library — YouTube content ke liye perfectly safe. → studio.youtube.com</div></div></div>
+    </div>
+  </div>
+  <div class="workflow">
+    <div class="workflow-label">⚡ Complete Faceless Workflow — Zero Cost</div>
+    <div class="workflow-steps">
+      <span class="w-step">ChatGPT → Script</span><span class="w-arrow">→</span>
+      <span class="w-step">ElevenLabs → Voiceover</span><span class="w-arrow">→</span>
+      <span class="w-step">Pexels → Visuals</span><span class="w-arrow">→</span>
+      <span class="w-step">CapCut → Edit</span><span class="w-arrow">→</span>
+      <span class="w-step">Canva → Thumbnail</span><span class="w-arrow">→</span>
+      <span class="w-step">Post! 🔥</span>
+    </div>
+  </div>
+  <div class="callout callout-red">
+    <div class="callout-label">💰 Total Investment</div>
+    <p class="callout-text"><strong>₹0.</strong> Seriously. Yeh poora professional setup bilkul free hai. Jab channel grow ho jaaye aur paise aane lage — tab premium plans consider karna. Abhi free mein shuru karo, sabse pehle master karo.</p>
+  </div>
+  <div class="takeaway">
+    <div class="takeaway-label">✦ Chapter Takeaway</div>
+    <ul>
+      <li>ElevenLabs + CapCut + Canva — yeh teen tools tumhara core faceless setup hai.</li>
+      <li>Complete workflow: Script → Voiceover → Visuals → Edit → Post. Total cost ₹0.</li>
+      <li>Pehle free mein master karo — phir premium tools ki zaroorat samjho.</li>
+    </ul>
+  </div>
+
+  <!-- CH6 INSTAGRAM GROWTH -->
+  <div class="page-break" id="ch6"><span class="page-number">Chapter 06 · Instagram Growth</span></div>
+  <div class="chapter-header">
+    <div class="chapter-label">06 · Instagram Growth Strategy</div>
+    <h2 class="chapter-title">Followers <span>Badhao</span></h2>
+    <p class="chapter-subtitle">Faceless channel pe organic growth ka complete formula</p>
+  </div>
+  <p class="body-text">Faceless Instagram channel grow karna actually <strong>face wale channels se easier</strong> hai — kyunki tum pure content pe focus kar sakte ho. Koi "main aaj kaisa/kaisi dikh raha/rahi hoon" wali tension nahi. Bas value do — growth aayegi.</p>
+  <div class="pull-quote">"Hook + Value + Consistency = Growth. Faceless creators ke liye yeh formula aur bhi powerful hai kyunki pure content pe focus hota hai."</div>
+  <div class="steps-grid">
+    <div class="step-card glow-touch" data-num="H">
+      <span class="step-tag">Hook Strategy</span>
+      <h3>Pehle 2 Second — Sab Kuch</h3>
+      <p>Faceless content mein hook aur bhi important hai — kyunki agar chehra nahi hai toh pehla impression text ya voiceover se hi padega. Yeh 2 second ki video sabse zyada matter karti hai.</p>
+      <div class="example-box">✅ "Yeh tool free hai aur ₹50,000 kama ke deta hai"<br>✅ "India mein 90% log yeh nahi jaante..."<br>✅ "Maine yeh galti kari thi — tum mat karna"<br>✅ "2 minute mein puri zindagi badal sakti hai agar..."<br><br>❌ "Aaj main apna tutorial share kar raha hoon"</div>
+    </div>
+    <div class="step-card glow-touch" data-num="C">
+      <span class="step-tag">Content Types</span>
+      <h3>Jo Viral Hota Hai Faceless Mein</h3>
+      <div class="example-box">📊 Facts & Statistics reels — "Did you know..."<br>💡 Quick tips — 30-60 second mein ek solid tip<br>🔥 Listicles — "5 cheezein jo tumhe pata honi chahiye"<br>📱 AI tool tutorials — screen recording + voiceover<br>😂 Relatable meme content — text + trending music<br>📚 Educational carousels — high save-worthy content</div>
+    </div>
+    <div class="step-card glow-touch" data-num="P">
+      <span class="step-tag">Posting Routine</span>
+      <h3>Consistency Ka Formula</h3>
+      <div class="example-box">📱 Roz 1 reel minimum — no excuses<br>📸 3-4 stories daily — polls, Q&A, behind the scenes<br>⏰ Post ke baad 1 ghanta active — every comment reply<br>🔑 Captions mein 3-4 niche keywords naturally<br>📊 Weekly analytics check — jo chala woh zyada banao</div>
+    </div>
+  </div>
+  <div class="callout callout-red">
+    <div class="callout-label">⚡ Faceless Growth Secret</div>
+    <p class="callout-text">Face wale creators ki tarah tumhe "personal brand" banana zaroori nahi — <strong>tumhara brand tumhara content hai.</strong> Isliye har video mein ek clear, specific value deliver karo. <strong>Audience value ke liye follow karti hai — face ke liye nahi.</strong></p>
+  </div>
+  <div class="takeaway">
+    <div class="takeaway-label">✦ Chapter Takeaway</div>
+    <ul>
+      <li>Pehle 2 seconds mein hook deliver karo — text ya voiceover se, immediately.</li>
+      <li>Facts, tips, listicles, tutorials — yeh faceless content ke liye best perform karte hain.</li>
+      <li>Roz 1 reel + 4 stories + 60 min engagement = consistent organic growth formula.</li>
+    </ul>
+  </div>
+
+  <!-- CH7 PAISE KAMAO -->
+  <div class="page-break" id="ch7"><span class="page-number">Chapter 07 · Paise Kaise Kamaye</span></div>
+  <div class="chapter-header">
+    <div class="chapter-label">07 · Multiple Income Streams</div>
+    <h2 class="chapter-title">Paise <span>Kaise Kamaye</span></h2>
+    <p class="chapter-subtitle">Brand collabs, ebook selling, YouTube — complete income guide</p>
+  </div>
+  <p class="body-text">Yeh chapter padh ke samajh jaoge ki <strong>faceless creator hona actually zyada profitable</strong> hai face wale se — kyunki multiple income streams hain, aur tum ek se zyada channels simultaneously chala sakte ho.</p>
+  <div class="income-grid">
+    <div class="income-card glow-touch">
+      <div class="income-num">INCOME STREAM 01</div>
+      <h3>Brand Collaborations 🤝</h3>
+      <p><strong>10K+ followers pe brands approach karna shuru karo.</strong> Faceless creators ko brands prefer karte hain kyunki content pe focus hota hai — koi controversy nahi, sirf clean professional promotion.</p>
+      <p><strong>Kaise approach karein:</strong> Brand ka Instagram dhundho → DM karo: <em>"Hi [Brand], main [niche] creator hoon, [X] followers hain, collaboration mein interested hoon. Media kit attach kar rahi/raha hoon."</em></p>
+      <div class="rate-table">
+        <div class="rate-row"><span>10K followers</span><span>₹2,000 – ₹5,000/post</span></div>
+        <div class="rate-row"><span>50K followers</span><span>₹10,000 – ₹25,000/post</span></div>
+        <div class="rate-row"><span>1L+ followers</span><span>₹30,000 – ₹1,00,000/post</span></div>
+      </div>
+    </div>
+    <div class="income-card glow-touch">
+      <div class="income-num">INCOME STREAM 02</div>
+      <h3>Ebook Selling 📚</h3>
+      <p>Bilkul wahi jo tum abhi padh rahe ho! Apni niche pe ek ebook banao aur <strong>Instamojo pe sell karo</strong> — India ke liye yeh best platform hai. Simple setup, UPI support, instant payout.</p>
+      <p><strong>Real Example:</strong> Ek faceless finance creator ne "₹500 Se Investment Kaise Karein" ebook banai — ₹299 mein — <strong>3 mahine mein 800+ copies — ₹2.4 lakh pure profit.</strong></p>
+      <div class="rate-table">
+        <div class="rate-row"><span>Suggested Price Range</span><span>₹199 – ₹999</span></div>
+        <div class="rate-row"><span>Instamojo Commission</span><span>~3% only</span></div>
+        <div class="rate-row"><span>Best Platform India</span><span>instamojo.com</span></div>
+      </div>
+    </div>
+    <div class="income-card glow-touch">
+      <div class="income-num">INCOME STREAM 03</div>
+      <h3>YouTube Monetization 🎬</h3>
+      <p>YouTube Shorts + Long form videos — dono faceless ho sakte hain. <strong>1000 subscribers + 4000 watch hours</strong> ke baad monetization on hoti hai. Faceless channel pe yeh target 3-6 mahine mein milta hai.</p>
+      <div class="rate-table">
+        <div class="rate-row"><span>YouTube Shorts</span><span>₹0.03 – ₹0.07/view</span></div>
+        <div class="rate-row"><span>Long Form India</span><span>₹200 – ₹500/1K views</span></div>
+        <div class="rate-row"><span>Monetization Target</span><span>1K subs + 4K hrs</span></div>
+      </div>
+    </div>
+    <div class="income-card glow-touch">
+      <div class="income-num">BONUS INCOME STREAMS</div>
+      <h3>Aur Bhi Bahut Kuch Hai 💰</h3>
+      <div class="example-box">🔗 Affiliate Marketing — Amazon/Flipkart products recommend karo, commission lo (free signup)<br><br>📱 Paid Telegram Community — ₹99–₹299/month membership — consistent passive income<br><br>🎓 Online Courses — ebook ka advanced version, ₹999–₹4,999<br><br>📌 Pinterest — faceless content pe massive organic traffic, blog se income</div>
+    </div>
+  </div>
+  <div class="takeaway">
+    <div class="takeaway-label">✦ Chapter Takeaway</div>
+    <ul>
+      <li>Brand collabs 10K followers ke baad shuru ho jaati hain — media kit pehle se ready rakho.</li>
+      <li>Ebook selling sabse high-margin stream hai — ek baar banao, baar baar bikti hai.</li>
+      <li>YouTube + Instagram simultaneously — double income, same content, smart work.</li>
+    </ul>
+  </div>
+
+  <!-- CH8 PRO TIPS -->
+  <div class="page-break" id="ch8"><span class="page-number">Chapter 08 · Pro Tips</span></div>
+  <div class="chapter-header">
+    <div class="chapter-label">08 · Insider Secrets</div>
+    <h2 class="chapter-title">Pro <span>Tips</span></h2>
+    <p class="chapter-subtitle">Woh cheezein jo 99% creators ignore karte hain</p>
+  </div>
+  <p class="body-text">Yeh tips koi basic advice nahi hain. <strong>Yeh practical, tested, aur often overlooked strategies hain</strong> jo faceless creators ko fast track pe laati hain.</p>
+  <div class="tips-grid">
+    <div class="tip-card glow-touch"><div class="tip-num">01</div><div><h4>Teen Platforms Simultaneously</h4><p>Instagram + YouTube Shorts + Pinterest — ek hi video teen jagah post karo. Teen baar mehnat nahi — ek baar content, teen baar reach. Pinterest pe faceless content ke liye massive organic traffic milti hai bilkul free.</p></div></div>
+    <div class="tip-card glow-touch"><div class="tip-num">02</div><div><h4>Batch Content — Sunday Ko 7 Videos</h4><p>Sunday ko ek din mein 7 videos create karo — poore hafte ka content ready. Jo creators daily post karte dikhte hain woh actually batch creators hote hain. Ek din ki mehnat, 7 din ka peace of mind.</p></div></div>
+    <div class="tip-card glow-touch"><div class="tip-num">03</div><div><h4>ElevenLabs Voice Speed — 1.1x Set Karo</h4><p>ElevenLabs mein voice ki speed 1.1x set karo — natural lagta hai aur watch time badh jaata hai. Normal speed pe AI voice thodi slow lagti hai — 1.1x perfect balance hai human feel ke liye.</p></div></div>
+    <div class="tip-card glow-touch"><div class="tip-num">04</div><div><h4>Thumbnail Sabse Important Hai</h4><p>Face nahi hai toh thumbnail hi pehla impression hai. Formula: <strong>Bold text + High contrast color + Curiosity.</strong> Canva pe 5 minute mein banao — yeh 5 minute 50% views decide karta hai. Test karo, best perform wala replicate karo.</p></div></div>
+    <div class="tip-card glow-touch"><div class="tip-num">05</div><div><h4>Har Comment Ka Reply Do — Hamesha</h4><p>Faceless creator ho par comments ignore mat karo — har comment ka reply do. Algorithm ko lagta hai content engaging hai. Audience ko lagta hai koi real insaan hai — dono cheezein tumhare liye kaam karti hain.</p></div></div>
+    <div class="tip-card glow-touch"><div class="tip-num">06</div><div><h4>Weekly Trend Surfing</h4><p>Har hafte ek trending topic pe content banao apni niche se relate karke. Formula: <strong>Trend + Niche = Viral Potential.</strong> Example: "AI ka use karke [trending topic] kaise handle karein" — yeh combination organic reach multiply karta hai.</p></div></div>
+    <div class="tip-card glow-touch"><div class="tip-num">07</div><div><h4>Series Content Banao — Part 1, 2, 3</h4><p>"Part 1, Part 2, Part 3" — series content repeat viewers laata hai. Audience ek baar hook ho jaaye toh woh khud dhundhte hain tumhara next video. Watch time + followers dono badhte hain ek saath.</p></div></div>
+    <div class="tip-card glow-touch"><div class="tip-num">08</div><div><h4>Analytics Weekly Check — Data Ka Use Karo</h4><p>Har hafte dekho — kaunse posts pe reach zyaada thi, kaunse pe saves, kaunse pe shares. Wahi content zyaada banao. Yeh ek simple habit hai jo consistent growers aur stuck creators mein fark peda karta hai.</p></div></div>
+  </div>
+  <div class="callout callout-red">
+    <div class="callout-label">⚠️ Warning — Yeh Galti Bilkul Mat Karo</div>
+    <p class="callout-text"><strong>Follow-Unfollow game mat khelo.</strong> Short-term mein followers badh sakte hain par engagement rate crash kar jaata hai. Algorithm samjhega ki content bekar hai. <em>Fake growth = real damage.</em> Organic raho — slow hai par permanent hai.</p>
+  </div>
+  <div class="takeaway">
+    <div class="takeaway-label">✦ Chapter Takeaway</div>
+    <ul>
+      <li>Batch content Sunday ko — ek din mein 7 videos, poora hafte stress-free posting.</li>
+      <li>Teen platforms simultaneously — same content, triple reach, zero extra mehnat.</li>
+      <li>Thumbnail + Hook + Series content = fastest faceless growth formula.</li>
+    </ul>
+  </div>
+
+  <!-- CH9 30 DIN PLAN -->
+  <div class="page-break" id="ch9"><span class="page-number">Chapter 09 · 30 Dino Ka Plan</span></div>
+  <div class="chapter-header">
+    <div class="chapter-label">09 · Action Plan</div>
+    <h2 class="chapter-title">30 Dino Ka <span>Game Plan</span></h2>
+    <p class="chapter-subtitle">Ek mahina, teen phases, complete transformation</p>
+  </div>
+  <p class="body-text">Theory padhna easy hai. Execution hard. Isliye main tumhare liye exactly bataungi ki kaunse din kya karna hai. <strong>Iss plan ko follow karo — dimaag mat lagao, bas execute karo.</strong> Confidence baad mein aata hai, pehle action lena padta hai.</p>
+  <div class="plan-phases">
+    <div class="phase-card phase-1">
+      <div class="phase-label">Days 01–10 · Phase 1</div>
+      <div class="phase-title">🔧 Setup & Foundation</div>
+      <ul class="phase-items">
+        <li>Niche 100% final karo — ek topic, ek audience, ek promise.</li>
+        <li>Instagram + YouTube account banao ya faceless ke liye rebrand karo.</li>
+        <li>ElevenLabs, CapCut, Canva, ChatGPT — sab setup karo aur ek baar try karo.</li>
+        <li>Bio clearly likho — tum kya value dete ho. No fluff, no emojis spam.</li>
+        <li>Pehle 5 videos ready rakho — buffer content jo posting pressure hataye.</li>
+        <li>3 competitor faceless channels identify karo — unka content study karo.</li>
+        <li>Content calendar banao agle 20 dino ke liye — topics pehle decide karo.</li>
+        <li>Canva pe thumbnail template banao — consistent look ke liye ek baar banao.</li>
+        <li>ChatGPT se 10 hook ideas generate karo apni niche ke liye — save karo.</li>
+        <li>Pehla video banao aur post karo — perfect nahi hoga, par hoga zaroor.</li>
+      </ul>
+    </div>
+    <div class="phase-card phase-2">
+      <div class="phase-label">Days 11–20 · Phase 2</div>
+      <div class="phase-title">🎬 Creation & Consistency</div>
+      <ul class="phase-items">
+        <li>Roz minimum 1 reel post karo — no excuses, no "aaj mood nahi hai."</li>
+        <li>Alag alag hooks try karo — text hook, voiceover hook, visual hook.</li>
+        <li>Instagram + YouTube Shorts — same video dono jagah, roz.</li>
+        <li>Har post ke baad 60 minutes active raho — every comment reply karo.</li>
+        <li>Daily 3-4 stories — polls, Q&A, behind the scenes dikhao.</li>
+        <li>Captions mein 3-4 niche keywords naturally use karo.</li>
+        <li>Sunday ko batch creation — 3-4 videos ek din mein banao.</li>
+        <li>Weekly analytics check karo — best performing content identify karo.</li>
+        <li>Ek "Save-worthy" post — tips list ya checklist — hafte mein ek baar.</li>
+        <li>Series shuru karo — "Part 1" post karo aur next part ka curiosity create karo.</li>
+      </ul>
+    </div>
+    <div class="phase-card phase-3">
+      <div class="phase-label">Days 21–30 · Phase 3</div>
+      <div class="phase-title">🚀 Growth & Monetization Prep</div>
+      <ul class="phase-items">
+        <li>Apni niche ke similar size creators se genuinely connect karo.</li>
+        <li>Ek collab reel plan karo — faceless collab voiceover se bhi ho sakta hai.</li>
+        <li>Pehle brand ko DM karo — simple message, value-first approach.</li>
+        <li>Instamojo account banao — ebook ya product sell karne ke liye ready raho.</li>
+        <li>30-day data review karo — kaunsa content sabse zyada chala, note karo.</li>
+        <li>Next month ka content plan banao — proven hooks aur topics use karo.</li>
+        <li>Pinterest account banao — same content post karo wahan bhi passive traffic ke liye.</li>
+        <li>Audience se feedback lo — "Kya topic chahiye aage?" story mein pucho.</li>
+        <li>YouTube channel SEO optimize karo — titles, descriptions, tags properly.</li>
+        <li>Apna 30-day journey share karo — authentic content hamesha connect karta hai.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout callout-red">
+    <div class="callout-label">💬 Real Talk</div>
+    <p class="callout-text">30 din ke baad tum perfect nahi honge — par tum clearly better honge. Growth non-linear hoti hai. Kuch din lagega ki kuch kaam nahi kar raha. <strong>Uss din bhi post karo. Uss din bhi engage karo.</strong> Compound effect tabhi kaam karta hai jab tum consistently show up karte raho.</p>
+  </div>
+  <div class="takeaway">
+    <div class="takeaway-label">✦ Chapter Takeaway</div>
+    <ul>
+      <li>Phase 1 foundation banata hai, Phase 2 content machine shuru karta hai, Phase 3 monetization set karta hai.</li>
+      <li>60-minute post-engagement rule har din follow karo — yeh non-negotiable hai.</li>
+      <li>Proven content ko zyaada banao, weak content choddo — data decide karta hai.</li>
+    </ul>
+  </div>
+
+  <!-- CH10 FLOWCHART -->
+  <div class="page-break" id="ch10"><span class="page-number">Chapter 10 · Summary</span></div>
+  <div class="chapter-header">
+    <div class="chapter-label">10 · Quick Reference</div>
+    <h2 class="chapter-title">Yeh Poori Guide Ki <span>Summary</span></h2>
+    <p class="chapter-subtitle">Screenshot lekar, save karo, roz dekho</p>
+  </div>
+  <p class="body-text"><strong>Jab bhi confused ho — yahan aao.</strong> Yeh poora Hidden Creator Code ek flowchart mein.</p>
+  <div class="flowchart">
+    <h3>HIDDEN CREATOR CODE — GROWTH FLOWCHART</h3>
+    <div class="flow-steps">
+      <div class="flow-item"><span>Foundation · Days 1-10</span><p>🔧 Niche Final + Accounts Setup + Free Tools Ready + Bio Clear</p></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item"><span>Content Formula</span><p>🎣 Strong Hook (2 sec) → AI Voiceover → Free Visuals → CapCut Edit</p></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item"><span>Multi-Platform Strategy</span><p>📱 Instagram + YouTube Shorts + Pinterest — Same Video, Triple Reach</p></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item"><span>Consistency · Days 11-20</span><p>🎬 Roz 1 Reel + 4 Stories + 60 Min Engagement + Weekly Analytics</p></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item"><span>Growth · Days 21-30</span><p>🤝 Collabs + Brand DMs + Instamojo Setup + Pinterest Active</p></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item"><span>Monetization</span><p>💰 Brand Deals + Ebook Sales + YouTube Ads + Affiliate Income</p></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-item"><span>Scale Karo 🔥</span><p>📈 Multiple Channels + Courses + Community + Financial Freedom</p></div>
+    </div>
+  </div>
+
+  <!-- CH11 CTA -->
+  <div class="page-break" id="ch11"><span class="page-number">Chapter 11 · Call To Action</span></div>
+  <div class="chapter-header">
+    <div class="chapter-label">11 · Ab Baari Tumhari</div>
+    <h2 class="chapter-title">Face Nahi Chahiye — <span>Sirf Himmat</span></h2>
+    <p class="chapter-subtitle">Yeh ebook padhna kaafi nahi hai</p>
+  </div>
+  <p class="body-text">Main jaanti hoon — tum abhi motivated feel kar rahe ho. Raat bhar padhte raho, next morning sochunga ya sochungi <em>"kal se shuru karungi ya karunga."</em> <strong>Woh kal wala kal kabhi nahi aata.</strong> Yeh puri life ka sabse dangerous trap hai.</p>
+  <p class="body-text">Tumhare paas ab sab kuch hai jo chahiye tha — niche selection, free tools, growth strategy, income streams, aur 30 dino ka step-by-step plan. <strong>Jo missing hai woh sirf ek cheez hai: tumhara pehla step.</strong></p>
+
+  <div class="cta-section">
+    <div class="cta-label">11 · Call To Action · Abhi, Isi Waqt</div>
+    <h2 class="cta-title">AB KYA?<br><em>SHURU KARO ABHI!</em></h2>
+    <p class="cta-body">Ebook padhne se followers nahi badhte — video banane se badhte hain. Zyaada mat socho. Phone uthao, ElevenLabs kholo, aur tumhara pehla faceless reel banao. Perfect nahi hoga — par hoga zaroor.</p>
+    <div class="cta-steps">
+      <div class="cta-step-item"><span class="cta-step-num">1</span><p>Abhi ElevenLabs.io kholo aur free account banao</p></div>
+      <div class="cta-step-item"><span class="cta-step-num">2</span><p>ChatGPT se pehle video ki script likhwao</p></div>
+      <div class="cta-step-item"><span class="cta-step-num">3</span><p>CapCut mein edit karo aur abhi, isi waqt post karo</p></div>
+    </div>
+    <a href="#" class="cta-btn">HIDDEN CREATOR JOURNEY SHURU KARO ✦</a>
+    <p class="cta-sign">Tum capable ho — mujhe tumpar pura bharosa hai. 🔥<br><strong>— niidxaa</strong></p>
+  </div>
+
+  <div class="footer">
+    <p>© 2024 · <strong>Hidden Creator Code</strong> by <strong>@niidxaa</strong> · All rights reserved</p>
+    <p style="margin-top:7px;">Iss ebook ko bina permission ke copy ya distribute mat karna 🙏</p>
+  </div>
+
+</div>
+
+<script>
+  document.querySelectorAll('.glow-touch, .index-item').forEach(el => {
+    el.addEventListener('touchstart', function() {
+      this.style.boxShadow = '0 0 22px rgba(224,32,32,0.35)';
+      this.style.borderColor = 'rgba(224,32,32,0.5)';
+    }, {passive:true});
+    el.addEventListener('touchend', function() {
+      const self = this;
+      setTimeout(() => {
+        self.style.boxShadow = '';
+        self.style.borderColor = '';
+      }, 400);
+    }, {passive:true});
+  });
+</script>
+</body>
+</html>
